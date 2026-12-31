@@ -88,13 +88,8 @@ impl fmt::Display for Tag {
 
 // Pretty formatting with colours
 impl Format for Tag {
-    fn pretty(&self, opts: &GitOptions) -> String {
-        let version = self.version.to_string();
-        let version = if opts.colour {
-            version.bold().green().to_string()
-        } else {
-            version
-        };
+    fn pretty(&self) -> String {
+        let version = self.version.to_string().bold().green().to_string();
 
         match &self.description {
             Some(desc) => format!("{} {} {}", version, "-", desc),
@@ -368,7 +363,7 @@ pub fn get_tags(opts: &GitOptions) {
     for tag in &tags {
         match opts.tag.fmt {
             TagFormat::Short => println!("{}", tag.version),
-            TagFormat::Long => println!("{}", tag.pretty(opts)),
+            TagFormat::Long => println!("{}", tag.pretty()),
             TagFormat::Tree => unreachable!(),
         }
     }
@@ -492,11 +487,11 @@ fn maybe_rev<T>(items: Vec<T>, rev: bool) -> Vec<T> {
     }
 }
 
-fn tag_label(tag: &Tag, is_phantom: bool, opts: &GitOptions) -> String {
+fn tag_label(tag: &Tag, is_phantom: bool) -> String {
     if is_phantom {
         tag.version.to_string().dimmed().to_string()
     } else {
-        tag.pretty(opts)
+        tag.pretty()
     }
 }
 
@@ -573,7 +568,7 @@ fn display_tags_tree(tags: &[Tag], opts: &GitOptions) {
             for (pat_i, (tag, is_phantom)) in patch_items {
                 let is_newest_patch = pat_i == 0;
                 let is_trunk_patch = pat_i == num_patches - 1;
-                let label = tag_label(tag, *is_phantom, opts);
+                let label = tag_label(tag, *is_phantom);
                 let line = tree_line(
                     &label,
                     is_trunk_patch,

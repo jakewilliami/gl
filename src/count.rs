@@ -1,4 +1,4 @@
-use crate::{branch::current_branch, opts::GitOptions, repo::current_repository};
+use crate::{branch::current_branch, repo::current_repository};
 use chrono::{DateTime, Duration, Local, NaiveTime};
 use colored::*;
 use std::process::{Command, Output, Stdio};
@@ -8,7 +8,7 @@ use std::process::{Command, Output, Stdio};
 // let today: Date<Local> = Local::today();
 // const yesterday = today - Duration::days(1);
 
-pub fn get_commit_count(input: &str, opts: &GitOptions) {
+pub fn get_commit_count(input: &str) {
     // determine commit count
     let commit_count_val: usize;
 
@@ -60,14 +60,10 @@ pub fn get_commit_count(input: &str, opts: &GitOptions) {
         when,
     );
 
-    if opts.colour {
-        println!("{}", out_message.green().bold());
-    } else {
-        println!("{out_message}");
-    }
+    println!("{}", out_message.green().bold());
 }
 
-pub fn get_commit_count_total(opts: &GitOptions) {
+pub fn get_commit_count_total() {
     // determine commit count
     let commit_count_val = commit_count();
 
@@ -94,11 +90,7 @@ pub fn get_commit_count_total(opts: &GitOptions) {
         branch_name.unwrap(),
     );
 
-    if opts.colour {
-        println!("{}", out_message.green().bold());
-    } else {
-        println!("{out_message}");
-    }
+    println!("{}", out_message.green().bold());
 }
 
 fn commit_count_today() -> usize {
