@@ -1,4 +1,4 @@
-use crate::{opts::GitOptions, repo};
+use crate::repo;
 use colored::*;
 use colorsys::Rgb;
 use hyperpolyglot::{Detection, Language, get_language_breakdown};
@@ -76,33 +76,18 @@ pub fn construct_language_summary() -> Vec<LanguageSummary> {
     }
 }
 
-pub fn print_language_summary(
-    top_n: usize,
-    languages_summary: Vec<LanguageSummary>,
-    opts: &GitOptions,
-) {
+pub fn print_language_summary(top_n: usize, languages_summary: Vec<LanguageSummary>) {
     for language_summary in languages_summary.iter().take(top_n) {
         // Check if the language was present in the database
         if let Some(language) = language_summary.language {
-            if opts.colour {
-                if let Some(lang_colour) = &language_summary.colour {
-                    let language_summary_str = format!(
-                        "{:>6.2}%  {}",
-                        language_summary.prevalence_percentage, language.name
-                    )
-                    .truecolor(lang_colour.r, lang_colour.g, lang_colour.b);
-                    println!("{language_summary_str}");
-                } else {
-                    println!(
-                        "{:>6.2}%  {}",
-                        language_summary.prevalence_percentage, language.name
-                    );
-                }
+            let summary = format!(
+                "{:>6.2}%  {}",
+                language_summary.prevalence_percentage, language.name
+            );
+            if let Some(rgb) = &language_summary.colour {
+                println!("{}", summary.truecolor(rgb.r, rgb.g, rgb.b));
             } else {
-                println!(
-                    "{:>6.2}%  {}",
-                    language_summary.prevalence_percentage, language.name
-                );
+                println!("{summary}");
             }
         } else {
             println!(

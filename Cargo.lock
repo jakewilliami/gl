@@ -397,6 +397,7 @@ dependencies = [
  "semver",
  "strip-ansi-escapes",
  "tabular",
+ "tempfile",
  "termsize",
  "textplots",
 ]

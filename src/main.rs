@@ -42,6 +42,11 @@ fn main() {
         },
     };
 
+    // Git formats its own output, so it still needs the colour option separately.
+    if !opts.colour {
+        colored::control::set_override(false);
+    }
+
     // Handle subcommand and exit
     match cli.dispatch.command {
         Some(Commands::Tag) => {
@@ -58,7 +63,7 @@ fn main() {
         let language_summary = languages::construct_language_summary();
         // If no argument was provided, it will print all languages
         let top_n = if n == 0 { language_summary.len() } else { n };
-        languages::print_language_summary(top_n, language_summary, &opts);
+        languages::print_language_summary(top_n, language_summary);
     } else if cli.dispatch.status.is_some() {
         // Show status of git repo
         status::get_git_status(&cli.dispatch.status, &opts);
@@ -91,16 +96,16 @@ fn main() {
         tag::get_tags(&opts);
     } else if cli.dispatch.commit_count {
         // Show commit count
-        count::get_commit_count("today", &opts);
+        count::get_commit_count("today");
     } else if cli.dispatch.count {
         // Equivalent to -C without arguments (i.e., commit_count_at = total)
-        count::get_commit_count_total(&opts);
+        count::get_commit_count_total();
     } else if let Some(commit_count_at) = cli.dispatch.commit_count_at {
         // Show commit count for a  specific time
         if commit_count_at == "total" {
-            count::get_commit_count_total(&opts);
+            count::get_commit_count_total();
         } else {
-            count::get_commit_count(&commit_count_at, &opts);
+            count::get_commit_count(&commit_count_at);
         }
     } else if cli.dispatch.author_commit_counts
         || cli.dispatch.author_contrib_stats

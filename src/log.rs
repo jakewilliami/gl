@@ -8,7 +8,7 @@ use colored::*;
 use regex::Regex;
 
 impl Format for GitCommit {
-    fn pretty(&self, opts: &GitOptions) -> String {
+    fn pretty(&self) -> String {
         let re_named = Regex::new(r"<(?P<author>[^>]*)>").unwrap();
         let re = Regex::new(r"<([^>]*)>").unwrap();
         // TODO: in future, instead of using raw, we can add colours ourself
@@ -23,9 +23,8 @@ impl Format for GitCommit {
             .as_str()
             .to_string();
 
-        // Need not colour author if colour not set
         // TODO: do I need to use more regex here?  Can I not replace the regex to just match with the author's name (which we already obtained)?
-        if opts.colour && config::ME_IDENTITY.contains(&auth.as_str()) {
+        if config::ME_IDENTITY.contains(&auth.as_str()) {
             re.replace(&log, |caps: &regex::Captures| {
                 format!(
                     "{}{}{}{}",
@@ -46,6 +45,6 @@ pub fn display_git_log(n: usize, opts: &GitOptions) {
     let logs: Vec<GitCommit> = git_log(Some(n), Some(opts));
 
     for log in logs {
-        println!("{}", log.pretty(opts));
+        println!("{}", log.pretty());
     }
 }
